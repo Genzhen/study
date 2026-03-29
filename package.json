@@ -1,0 +1,40 @@
+{
+  "name": "ai-engineering-template",
+  "version": "1.0.0",
+  "description": "AI 工程化项目模板 — 对抗式 Agent、Skills、安全审计、质量门控",
+  "keywords": [
+    "claude-code",
+    "ai-engineering",
+    "tdd",
+    "code-review",
+    "security",
+    "harness",
+    "agents",
+    "skills",
+    "cursor",
+    "codex"
+  ],
+  "author": "",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": ""
+  },
+  "files": [
+    ".claude/agents/",
+    "skills/",
+    "commands/",
+    "scripts/",
+    "docs/",
+    "manifests/",
+    "rules/",
+    "CLAUDE.md",
+    "AGENTS.md",
+    ".claudeignore"
+  ],
+  "scripts": {
+    "init": "./scripts/init-ai-project.sh",
+    "audit": "./scripts/ai-tool-audit.sh project .",
+    "quality": "./scripts/quality-gate.sh pre-commit"
+  }
+}

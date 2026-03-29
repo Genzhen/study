@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "profiles": {
+    "core": {
+      "description": "最小化配置，包含基础 Agents 和 Skills",
+      "modules": ["agents-core", "skills-core", "scripts-core"]
+    },
+    "developer": {
+      "description": "开发者配置，包含完整的 AI 工程化体系",
+      "modules": [
+        "agents-core",
+        "skills-core",
+        "scripts-core",
+        "commands-core",
+        "docs-team"
+      ]
+    },
+    "security": {
+      "description": "安全强化配置，包含额外的安全工具",
+      "modules": [
+        "agents-core",
+        "skills-core",
+        "skills-security",
+        "scripts-core",
+        "scripts-security",
+        "commands-core",
+        "docs-team"
+      ]
+    },
+    "full": {
+      "description": "完整配置，包含所有组件",
+      "modules": [
+        "agents-core",
+        "skills-core",
+        "skills-security",
+        "scripts-core",
+        "scripts-security",
+        "commands-core",
+        "docs-team",
+        "rules-all"
+      ]
+    }
+  }
+}

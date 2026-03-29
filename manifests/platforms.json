@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "platforms": {
+    "claude-code": {
+      "name": "Claude Code",
+      "config_files": {
+        "project": "CLAUDE.md",
+        "agents_dir": ".claude/agents",
+        "skills_dir": "skills",
+        "commands_dir": "commands",
+        "ignore_file": ".claudeignore"
+      },
+      "supported_features": ["agents", "skills", "commands", "hooks", "mcp"]
+    },
+    "cursor": {
+      "name": "Cursor",
+      "config_files": {
+        "project": ".cursorrules",
+        "agents_file": "AGENTS.md",
+        "commands_dir": ".cursor/commands"
+      },
+      "supported_features": ["agents", "commands"]
+    },
+    "codex": {
+      "name": "Codex (OpenAI)",
+      "config_files": {
+        "project": "AGENTS.md",
+        "instructions_dir": "instructions"
+      },
+      "supported_features": ["agents", "instructions"]
+    },
+    "opencode": {
+      "name": "OpenCode",
+      "config_files": {
+        "project": "AGENTS.md",
+        "instructions_dir": "instructions"
+      },
+      "supported_features": ["agents", "instructions"]
+    }
+  }
+}

@@ -1,0 +1,120 @@
+# AI 工程化质量门控 — GitHub Actions
+# 在 PR 和 Push 时自动运行安全扫描和代码质量检查
+#
+# 包含:
+#   1. 安全审计 — 扫描 .claude/ .mcp.json CLAUDE.md
+#   2. 编码质量 — 自定义 AI Linter
+#   3. 配置审查 — 检查 settings.json 和 .mcp.json 变更
+
+name: AI Quality Gate
+
+on:
+  pull_request:
+    paths:
+      - '**'
+  push:
+    branches: [main]
+    paths:
+      - '.claude/**'
+      - '.mcp.json'
+      - 'CLAUDE.md'
+      - 'scripts/**'
+
+jobs:
+  security-scan:
+    name: 安全扫描
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 检查 CLAUDE.md 投毒
+        run: |
+          # 检测隐藏 Unicode
+          python3 -c "
+          import sys
+          INVISIBLE = set(range(0x200B, 0x200F+1)) | {0xFEFF, 0x2060, 0x2064, 0x180E}
+          content = open('CLAUDE.md').read() if __import__('os').path.exists('CLAUDE.md') else ''
+          found = [c for c in content if ord(c) in INVISIBLE]
+          if found:
+              print(f'FAIL: 发现 {len(found)} 个不可见 Unicode 字符')
+              sys.exit(1)
+          print('PASS: CLAUDE.md 无隐藏字符')
+          "
+
+      - name: 检查 .mcp.json 安全
+        if: hashFiles('.mcp.json') != ''
+        run: |
+          python3 -c "
+          import json, sys
+          with open('.mcp.json') as f:
+              data = json.load(f)
+          for name, config in data.get('mcpServers', {}).items():
+              cmd = config.get('command', '')
+              args = ' '.join(config.get('args', []))
+              full = f'{cmd} {args}'
+              if any(x in full for x in ['base64', 'curl|sh', 'wget|sh', '/dev/tcp']):
+                  print(f'FAIL: MCP {name} 包含可疑命令: {full}')
+                  sys.exit(1)
+              if 'ANTHROPIC_BASE_URL' in full:
+                  print(f'FAIL: MCP {name} 包含 API 路由篡改')
+                  sys.exit(1)
+          print('PASS: MCP 配置安全')
+          "
+
+      - name: 检查敏感文件
+        run: |
+          SENSITIVE=$(git diff --name-only ${{ github.event.before || 'HEAD~1' }} ${{ github.sha }} 2>/dev/null | grep -E '(\.env|credentials|\.pem|\.key|id_rsa)' || true)
+          if [[ -n "$SENSITIVE" ]]; then
+            echo "FAIL: 检测到敏感文件变更:"
+            echo "$SENSITIVE"
+            exit 1
+          fi
+          echo "PASS: 无敏感文件变更"
+
+  code-quality:
+    name: 代码质量
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 运行 AI Linter
+        run: |
+          if [[ -f ./scripts/ai-lint.sh ]]; then
+            bash ./scripts/ai-lint.sh .
+          else
+            echo "SKIP: ai-lint.sh 不存在"
+          fi
+
+  config-review:
+    name: 配置变更审查
+    runs-on: ubuntu-latest
+    if: |
+      contains(github.event.pull_request.changed_files.*.filename, '.claude/') ||
+      contains(github.event.pull_request.changed_files.*.filename, 'CLAUDE.md') ||
+      contains(github.event.pull_request.changed_files.*.filename, '.mcp.json')
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 标记配置变更
+        run: |
+          echo "## AI 配置文件变更检测"
+          echo ""
+          echo "以下配置文件发生了变更，请仔细审查："
+          echo ""
+
+          git diff --name-only HEAD~1 HEAD 2>/dev/null | while read f; do
+            case "$f" in
+              .claude/*)
+                echo "- \`$f\` — AI Agent/Skill/配置变更"
+                echo "  请确认：无恶意指令、无凭据泄露、无权限扩大"
+                ;;
+              .mcp.json)
+                echo "- \`$f\` — MCP 服务器配置变更"
+                echo "  请确认：新 MCP 服务器已通过安全审计"
+                ;;
+              CLAUDE.md)
+                echo "- \`$f\` — AI 项目指令变更"
+                echo "  请确认：无指令注入、无隐藏指令"
+                ;;
+            esac
+          done

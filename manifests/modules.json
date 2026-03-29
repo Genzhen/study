@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "modules": {
+    "agents-core": {
+      "description": "核心对抗式 Agents（Writer/Checker/Fixer）",
+      "files": [".claude/agents/writer.md", ".claude/agents/checker.md", ".claude/agents/fixer.md"]
+    },
+    "skills-core": {
+      "description": "核心 Skills（TDD/调试/自检/安全）",
+      "files": [
+        "skills/tdd-workflow/SKILL.md",
+        "skills/systematic-debug/SKILL.md",
+        "skills/code-review/SKILL.md",
+        "skills/secure-code/SKILL.md"
+      ]
+    },
+    "skills-security": {
+      "description": "额外安全 Skills",
+      "files": []
+    },
+    "scripts-core": {
+      "description": "核心脚本",
+      "files": [
+        "scripts/init-ai-project.sh",
+        "scripts/harness-init.sh",
+        "scripts/quality-gate.sh",
+        "scripts/ai-tool-audit.sh",
+        "scripts/mcp-audit.sh",
+        "scripts/ai-lint.sh"
+      ]
+    },
+    "scripts-security": {
+      "description": "安全增强脚本",
+      "files": []
+    },
+    "commands-core": {
+      "description": "核心 Commands",
+      "files": [
+        "commands/ai-optimize.md",
+        "commands/audit.md",
+        "commands/harness.md",
+        "commands/quality.md"
+      ]
+    },
+    "docs-team": {
+      "description": "团队文档模板",
+      "files": [
+        "docs/ai-engineering/AI_ENGINEERING_GUIDE.md",
+        "docs/ai-engineering/CODE_STANDARDS.md",
+        "docs/ai-engineering/GOVERNANCE.md",
+        "docs/ai-engineering/OPERATIONS.md",
+        "docs/ai-engineering/TECH_STACK.md",
+        "docs/ai-engineering/LEARNINGS.md",
+        "docs/ai-engineering/ROADMAP.md"
+      ]
+    },
+    "rules-all": {
+      "description": "编码规则（按语言）",
+      "files": ["rules/"]
+    }
+  }
+}

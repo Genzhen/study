@@ -1,6 +1,9 @@
 {
   "permissions": {
-    "allow": [],
+    "allow": [
+      "WebSearch",
+      "Bash(gh api:*)"
+    ],
     "deny": []
   }
 }
